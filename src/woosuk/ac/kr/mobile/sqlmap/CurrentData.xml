@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CurrentData">
+	<select id="selectCurrentData" resultType="currentDataVO">
+		<![CDATA[
+		SELECT 
+			 YEAR AS year
+			,SMT AS smt
+			,END_DT AS endDt	 
+		FROM (  
+		  SELECT SCH.SCH_YEAR_RCD AS YEAR
+		       , SCH.SMT_RCD AS SMT
+		       , TO_CHAR(SCH.ST_DT,'yyyymmdd') AS BEG_DT
+		       , TO_CHAR(SCH.END_DT,'yyyymmdd') AS END_DT
+		       , TO_CHAR(SCH.ST_DT - 1, 'yyyymmdd') AS BEF_DT
+		       , SCH.ST_TIME
+		       , SCH.END_TIME
+		       , EXCAMPUS.F_CMN_CONF_CODE_NM(SCH.SCH_YEAR_RCD, SUBSTR(SCH.SCH_YEAR_RCD, 1, 5), NULL, NULL) AS SCH_YEAR_NM
+		       , EXCAMPUS.F_CMN_CONF_CODE_NM(SCH.SMT_RCD, SUBSTR(SCH.SMT_RCD, 1, 5), NULL, NULL) AS SMT_NM
+		             , DECODE(  DEPT_CD , CD.CD_PRP1 ,  1 , 0 ) ORD
+		             , TO_CHAR( SYSDATE , 'YYYYMMDD' ) AS SSYSDATE
+		             , TO_CHAR( SYSDATE , 'MM' ) AS SMONTH
+		             , TO_CHAR( SYSDATE , 'YYYY' ) AS SYYYY
+		             , TO_CHAR( SYSDATE , 'DD' ) AS SDD
+		    FROM EXCAMPUS.CMN_CONF_CODE CB001
+		       , EXCAMPUS.CMN_SCHEDULE SCH
+		       , ( SELECT * FROM EXCAMPUS.CMN_CONF_CODE
+		                 WHERE CD = 'CB021001' ) CD
+		   WHERE SCH.SCH_YEAR_RCD = CB001.CD_PRP1
+		     AND SCH.SMT_RCD = CB001.CD_PRP2
+		     AND CB001.CD = 'CB001'|| 'ADR'
+		     AND CB001.LAN_DIV_RCD =  'CS003KR'
+		     AND SCH.ACT_RCD = 'CA0071000'
+		   order by  DECODE(  DEPT_CD , CD.CD_PRP1 ,  1 , 9 )
+		  ) WHERE ROWNUM = 1
+		]]>
+	</select>
+	
+</mapper>

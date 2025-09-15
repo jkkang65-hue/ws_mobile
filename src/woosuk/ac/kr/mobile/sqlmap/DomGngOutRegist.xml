@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="DomGngOutRegist">
+
+	<resultMap type="woosuk.ac.kr.mobile.vo.DomGngOutRegistVO" id="domGngOutRegistVO">
+		<result column="SCH_YEAR_RCD"	property="schYearRcd" />
+		<result column="SMT_RCD" 			property="smtRcd" />
+		<result column="OBJ_NO"	 			property="objNo" />
+		<result column="SCLPST_SE" 			property="sclpstSe" />
+		<result column="SEXDSTN_SE" 		property="sexdstnSe" />
+		<result column="MNG_NO"	 		property="mngNo" />
+		<result column="REQST_ODR" 		property="reqstOdr" />
+		<result column="GNOT_SE" 			property="gnotSe" />
+		<result column="GNOT_BEGIN_DE"	property="gnotBeginDe" />
+		<result column="GNOT_BGNTM" 	property="gnotBgnTm" />
+		<result column="GNOT_END_DE" 	property="gnotEndDe" />
+		<result column="GNOT_ENDTM"	 	property="gnotEndTm" />
+		<result column="REQST_DE" 			property="reqstDe" />
+		<result column="CONFM_AT" 		property="confmAt" />
+	</resultMap>
+	
+	<resultMap type="woosuk.ac.kr.mobile.vo.DomGngOutRegistVO" id="domGngOutRegistVOEx">
+		<result column="GNOT_BEGIN_DE"	property="gnotBeginDe" />
+		<result column="GNOT_END_DE" 	property="gnotEndDe" />
+	</resultMap>
+	
+	<resultMap type="woosuk.ac.kr.mobile.vo.DomGngOutRegistCheckVO" id="domGngOutRegistCheckVO">
+		<result column="CHK"	property="chk" />
+	</resultMap>
+
+	<select id="selectGngOutRegistList" parameterType="domGngOutRegistForm" resultMap="domGngOutRegistVO">
+		<![CDATA[
+		SELECT A.SCH_YEAR_RCD
+		, A.SMT_RCD
+		, A.OBJ_NO
+		, A.SCLPST_SE
+		, A.SEXDSTN_SE
+		, B.MNG_NO
+		, B.REQST_ODR
+		, B.GNOT_SE
+		, TO_CHAR(B.GNOT_BEGIN_DE, 'YYYYMMDD') AS GNOT_BEGIN_DE
+		, B.GNOT_BGNTM
+		, TO_CHAR(B.GNOT_END_DE, 'YYYYMMDD') AS GNOT_END_DE
+		, B.GNOT_ENDTM
+		, TO_CHAR(B.REQST_DE, 'YYYYMMDD') AS REQST_DE
+		, DECODE(B.CONFM_AT, 'Y', '승인', '신청') AS CONFM_AT
+		FROM EXCAMPUS.TP_BRHS_MASTR_M A, EXCAMPUS.TP_BRHS_GNOT_REQST B
+		WHERE A.SCH_YEAR_RCD = B.SCH_YEAR_RCD
+		AND A.SMT_RCD      = B.SMT_RCD
+		AND A.MNG_NO       = B.MNG_NO
+		AND B.GNOT_BEGIN_DE >= #{gnotBeginDe}
+		AND B.GNOT_END_DE <= #{gnotEndDe}
+		AND A.OBJ_NO      = #{objNo}
+		ORDER BY A.SCH_YEAR_RCD, A.SMT_RCD, B.REQST_ODR
+		]]>
+	</select>
+	
+	<!-- 기숙사생인지 체크 -->
+	<select id="getExtAdrMasterCheck" parameterType="domGngOutRegistForm" resultMap="domGngOutRegistCheckVO">
+		<![CDATA[
+			SELECT DECODE(NVL(COUNT(1), 0), 0, 'Y', 'N') AS CHK
+			FROM EXCAMPUS.TP_BRHS_MASTR_M
+			WHERE 1 = 1
+			AND SCH_YEAR_RCD = #{schYearRcd}
+			AND SMT_RCD      = #{smtRcd}
+			AND MNG_NO       = (SELECT mng_no FROM EXCAMPUS.TP_BRHS_MASTR_M where obj_no = #{objNo} and sch_year_rcd = #{schYearRcd} and smt_rcd = #{smtRcd})
+		]]>
+	</select>
+	
+	<!-- 퇴사여부 체트 -->
+	<select id="getExtAdrRtrmCheck" parameterType="domGngOutRegistForm" resultMap="domGngOutRegistCheckVO">
+		<![CDATA[
+			SELECT DECODE(NVL(COUNT(1), 0), 0, 'Y', 'N') AS CHK
+			FROM EXCAMPUS.TP_BRHS_MASTR_M
+			WHERE 1 = 1
+			AND SCH_YEAR_RCD = #{schYearRcd}
+			AND SMT_RCD      = #{smtRcd}
+			AND MNG_NO       = (SELECT mng_no FROM EXCAMPUS.TP_BRHS_MASTR_M where obj_no = #{objNo} and sch_year_rcd = #{schYearRcd} and smt_rcd = #{smtRcd})
+			AND RTRM_SE IS NULL 
+		]]>
+	</select>
+	
+	<!-- CNT가 0이 아니면 신청할 수 있음 -->
+	<select id="getExtAdrEcnyPeriodCheck" parameterType="domGngOutRegistForm" resultMap="domGngOutRegistCheckVO">
+		<![CDATA[
+			SELECT COUNT(1) AS CHK
+			FROM EXCAMPUS.TP_BRHS_YEAR_SEMSTR
+			WHERE 1 = 1
+			AND SCH_YEAR_RCD = #{schYearRcd}
+			AND SMT_RCD = #{smtRcd}
+			AND CAMPUS_DIV_RCD = #{confmAt}  
+			AND TO_CHAR(SYSDATE, 'YYYYMMDD') BETWEEN TO_CHAR(ETRRM_DE, 'YYYYMMDD') AND TO_CHAR(RTRM_DE, 'YYYYMMDD')
+		]]>
+	</select>
+	
+	<!-- 외출, 외박 신청 가능한 날짜 알아오기 -->
+	<select id="selectGngOutDate" parameterType="domGngOutRegistForm" resultMap="domGngOutRegistVOEx">
+		<![CDATA[
+			SELECT 
+			TO_CHAR(ETRRM_DE, 'YYYYMMDD')  AS GNOT_BEGIN_DE
+			,TO_CHAR(RTRM_DE, 'YYYYMMDD')   AS GNOT_END_DE
+			FROM EXCAMPUS.TP_BRHS_YEAR_SEMSTR
+			WHERE 1 = 1
+			AND SCH_YEAR_RCD = #{schYearRcd}
+			AND SMT_RCD = #{smtRcd}
+			AND CAMPUS_DIV_RCD = #{confmAt}
+		]]>
+	</select>
+
+	<!-- 외출,외박 insert 쿼리 -->	
+	<insert id="insertGngOutRegist" parameterType="domGngOutRegistForm">
+		<![CDATA[
+			INSERT INTO EXCAMPUS.TP_BRHS_GNOT_REQST
+        (   MNG_NO
+          , REQST_ODR
+          , SCH_YEAR_RCD
+          , SMT_RCD
+          , GNOT_SE
+          , REQST_DE
+          , GNOT_BEGIN_DE
+          , GNOT_BGNTM
+          , GNOT_END_DE
+          , GNOT_ENDTM
+          , CONFM_AT
+          , CRT_DTHR
+          , CRT_USER_ID
+          , CRT_PGM_ID
+          , CRT_IP_MAC
+          , UPD_DTHR
+          , UPD_USER_ID
+          , UPD_PGM_ID
+          , UPD_IP_MAC
+         )
+   VALUES
+        (   (SELECT MNG_NO FROM EXCAMPUS.TP_BRHS_MASTR_M WHERE obj_no = #{objNo} AND sch_year_rcd = #{schYearRcd} AND smt_rcd = #{smtRcd})
+          , (SELECT NVL(MAX(REQST_ODR), 0) + 1 FROM EXCAMPUS.TP_BRHS_GNOT_REQST)             
+          , #{schYearRcd}
+          , #{smtRcd}
+          , #{gnotSe}
+          , #{reqstDe}
+          , TO_DATE(#{gnotBeginDe}, 'YYYYMMDD')
+          , #{gnotBgnTm}
+          , TO_DATE(#{gnotEndDe}, 'YYYYMMDD')
+          , #{gnotEndTm}
+          , 'N'
+          , SYSDATE
+          , #{objNo}
+          , ''
+          , ''
+          , SYSDATE
+          , #{objNo}
+          , ''
+          , ''
+         )
+		]]>
+	</insert>
+	
+	
+	
+	
+</mapper>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

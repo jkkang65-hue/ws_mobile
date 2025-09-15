@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="timeTable">
+	<resultMap type="woosuk.ac.kr.mobile.vo.RawTimeTableVO" id="rawTimeTableVO">
+		<result column="LTTM" property="lttm" />
+		<result column="TIME_IDX" property="timeIdx" />
+		<result column="WDAY_RCD" property="wdayRcd" />
+		<result column="DIVCLS_NM" property="divclsNm" />
+		<result column="SHORT_NM" property="shortNm" />
+		<result column="REF_KEY" property="refKey" />
+		<result column="WEEK" property="week" />
+		<result column="WEEK_IDX" property="weekIdx" />
+	</resultMap>
+	
+	<select id="selectTimeTable" parameterType="timeTableForm" resultType="timeTableVO">
+		<![CDATA[
+		 SELECT 
+	        LTT 
+	       , MAX( CASE WHEN WDAY_RCD = 'CL10201' AND LTTM = LTT THEN SHORT_NM ELSE ' ' END ) W1 
+	       , MAX( CASE WHEN WDAY_RCD = 'CL10202' AND LTTM = LTT THEN SHORT_NM ELSE ' ' END ) W2 
+	       , MAX( CASE WHEN WDAY_RCD = 'CL10203' AND LTTM = LTT THEN SHORT_NM ELSE ' ' END ) W3 
+	       , MAX( CASE WHEN WDAY_RCD = 'CL10204' AND LTTM = LTT THEN SHORT_NM ELSE ' ' END ) W4 
+	       , MAX( CASE WHEN WDAY_RCD = 'CL10205' AND LTTM = LTT THEN SHORT_NM ELSE ' ' END ) W5 
+	       , MAX( CASE WHEN WDAY_RCD = 'CL10206' AND LTTM = LTT THEN SHORT_NM ELSE ' ' END ) W6 
+	       , MAX( CASE WHEN WDAY_RCD = 'CL10207' AND LTTM = LTT THEN SHORT_NM ELSE ' ' END ) W7 
+	     FROM ( SELECT ROWNUM LTT FROM excampus.CMN_CONF_CODE WHERE ROWNUM  <= 16 ) LTTM 
+	        ,(  SELECT 
+		        	SCH.LTTM,
+					SCH.WDAY_RCD,
+					SUB.DIVCLS_NM,
+					SUBSTR( SUB.DIVCLS_SHORT_NM , 1,2 ) SHORT_NM
+				FROM	excampus.CCR_TLSN_REQ TLSN	,excampus.CCS_TIME_SCHE SCH	,excampus.CCS_OPEN_SUB SUB
+				WHERE	TLSN.REF_KEY = SUB.REF_KEY
+					AND SCH.REF_KEY = SUB.REF_KEY
+					AND SUB.SCH_YEAR_RCD = #{schYearRcd}
+					AND SUB.SMT_RCD = #{smtRcd}
+					AND TLSN.STUD_ID =  #{userId}
+					AND TLSN.XCP_DIV_RCD IS NULL
+			)  
+		WHERE LTTM.LTT = LTTM(+)    
+		GROUP BY LTT 
+		ORDER BY 1
+		]]>
+	</select>
+
+	<select id="selectRawTimeTable" parameterType="timeTableForm" resultMap="rawTimeTableVO">
+		<![CDATA[
+		SELECT 
+				SCH.LTTM ,
+				(SCH.LTTM -1) AS TIME_IDX,
+				SCH.WDAY_RCD ,
+				SUB.DIVCLS_NM ,
+				SUBSTR( SUB.DIVCLS_SHORT_NM ,1,2 ) AS SHORT_NM ,
+				SUB.REF_KEY,
+				(CASE	WHEN WDAY_RCD = 'CL10201' THEN '월'
+						WHEN WDAY_RCD = 'CL10202' THEN '화'
+						WHEN WDAY_RCD = 'CL10203' THEN '수'
+						WHEN WDAY_RCD = 'CL10204' THEN '목'
+						WHEN WDAY_RCD = 'CL10205' THEN '금'
+						WHEN WDAY_RCD = 'CL10206' THEN '토'
+						WHEN WDAY_RCD = 'CL10207' THEN '일'
+						ELSE  'ERROR'
+				END) AS WEEK,
+	     		 (CASE	WHEN WDAY_RCD = 'CL10201' THEN '0'
+						WHEN WDAY_RCD = 'CL10202' THEN '1'
+						WHEN WDAY_RCD = 'CL10203' THEN '2'
+						WHEN WDAY_RCD = 'CL10204' THEN '3'
+						WHEN WDAY_RCD = 'CL10205' THEN '4'
+						WHEN WDAY_RCD = 'CL10206' THEN '5'
+						WHEN WDAY_RCD = 'CL10207' THEN '6'
+						ELSE  '-1'
+				END) AS WEEK_IDX
+			FROM	excampus.CCR_TLSN_REQ TLSN	,excampus.CCS_TIME_SCHE SCH	,excampus.CCS_OPEN_SUB SUB
+			WHERE	TLSN.REF_KEY = SUB.REF_KEY
+				AND SCH.WDAY_RCD IN ('CL10201','CL10202','CL10203','CL10204','CL10205','CL10206','CL10207') 
+				AND SCH.REF_KEY = SUB.REF_KEY 
+				AND SUB.SCH_YEAR_RCD = #{schYearRcd}
+				AND SUB.SMT_RCD = #{smtRcd}
+				AND TLSN.STUD_ID =  #{userId}
+				AND TLSN.XCP_DIV_RCD IS NULL 
+		]]>
+	</select>
+	
+	<select id="selectRawTimeTableForProf" parameterType="timeTableForm" resultMap="rawTimeTableVO">
+		<![CDATA[
+		SELECT	
+				PROF.LTTM AS LTTM
+		        , (PROF.LTTM -1) AS TIME_IDX
+		        , PROF.WDAY_RCD
+		        , excampus.F_CCS_DIVCLS_NM_BY_REF_KEY(SUB.REF_KEY, 'CS003KR') AS DIVCLS_NM
+		        , SUBSTR( excampus.F_CCS_DIVCLS_NM_BY_REF_KEY(PROF.REF_KEY, 'CS003KR'),1,2 ) AS SHORT_NM
+		        ,SUB.REF_KEY   		        
+		        ,(CASE	WHEN PROF.WDAY_RCD = 'CL10201' THEN '월'
+								WHEN PROF.WDAY_RCD = 'CL10202' THEN '화'
+								WHEN PROF.WDAY_RCD = 'CL10203' THEN '수'
+								WHEN PROF.WDAY_RCD = 'CL10204' THEN '목'
+								WHEN PROF.WDAY_RCD = 'CL10205' THEN '금'
+								WHEN PROF.WDAY_RCD = 'CL10206' THEN '토'
+								WHEN PROF.WDAY_RCD = 'CL10207' THEN '일'
+								ELSE  'ERROR'
+						END) AS WEEK,
+			     		 (CASE	WHEN PROF.WDAY_RCD = 'CL10201' THEN '0'
+								WHEN PROF.WDAY_RCD = 'CL10202' THEN '1'
+								WHEN PROF.WDAY_RCD = 'CL10203' THEN '2'
+								WHEN PROF.WDAY_RCD = 'CL10204' THEN '3'
+								WHEN PROF.WDAY_RCD = 'CL10205' THEN '4'
+								WHEN PROF.WDAY_RCD = 'CL10206' THEN '5'
+								WHEN PROF.WDAY_RCD = 'CL10207' THEN '6'
+								ELSE  '-1'
+						END) AS WEEK_IDX
+		     FROM excampus.CCS_TIME_PROF PROF
+		        , excampus.CCS_OPEN_SUB SUB
+		        , excampus.EXT_CCS_OPEN_SUB_FINISH FINISH
+		        , excampus.APS_PRSN PR
+		    WHERE SUB.REF_KEY = PROF.REF_KEY
+		      AND PROF.WDAY_RCD IN ('CL10201','CL10202','CL10203','CL10204','CL10205','CL10206','CL10207')
+		      AND FINISH.REF_KEY = SUB.REF_KEY
+		      AND FINISH.SCH_YEAR_RCD = #{schYearRcd}
+		      AND FINISH.SMT_RCD = #{smtRcd}
+		      AND FINISH.CLOSE_GRP_RCD = 'CCS02102'
+		      AND PROF.PROF_NO = PR.OBJ_NO 
+		      AND PROF.PROF_NO = #{userId}
+		]]>
+	</select>
+</mapper>

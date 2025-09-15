@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lectPlan">
+
+
+	<select id="selectLectPlanDetailVO1_1" parameterType="lectPlanForm" resultType="lectPlanVO1_1">
+	<![CDATA[
+			SELECT OS.LAN_DIV_RCD as lanDivRcd
+				 , OS.SCH_YEAR_RCD as schYearRcd
+				 , OS.SMT_RCD as smtRcd
+				 , OS.SA_CD as saCd
+				 , OS.SA_OBJ_DIV_RCD as saObjDivRcd
+				 , OS.CU_CD as cuCd
+				 , OS.CU_OBJ_DIV_RCD as cuObjDivRcd
+				 , OS.SB_CD as sbCd
+				 , OS.SB_OBJ_DIV_RCD as sbObjDivRcd
+				 , OS.DIVCLS_CD as divclsCd
+				 , OS.DIVCLS_NM AS divclsNmOrigin
+				 , '(' || OS.SB_CD || '-' || SUBSTR(OS.DIVCLS_CD, -2) || ') ' || excampus.F_CCS_SUB_NM(OS.SB_CD, NULL, null,	TO_DATE('','yyyymmddhh24miss')) AS divclsNm
+				 , OS.PNT as pnt
+				 , excampus.F_CMN_CONF_CODE_NM(OS.CMP_DIV_RCD, 'CA201', null, excampus.F_TO_DATE('')) AS cmpDivRcdNm
+				 , excampus.F_CCS_ROOM_NM_FOR_REF_KEY(OS.REF_KEY) AS lectRoomNm
+				 , excampus.F_CCS_APPEND_LTTM(OS.REF_KEY, null) AS lectTime
+				 , OS.REF_KEY refKey
+				 , excampus.F_CMN_CONF_CODE_NM(OS.SCH_YEAR_RCD, 'CA006', null, excampus.F_TO_DATE('')) AS schYearRcdNm
+				 , excampus.F_CMN_CONF_CODE_NM(OS.SMT_RCD, 'CA003', null, excampus.F_TO_DATE('')) AS smtRcdNm
+				 , excampus.F_CCS_SUB_NM(OS.SB_CD, NULL, null,	TO_DATE('','yyyymmddhh24miss')) AS sbNm
+				 , DECODE(OS.LEC_EVAL_YN, 'Y', '미실시','') AS lecEvalYn
+				 , DECODE(OS.LEC_EVAL_SUM_YN, 'Y', '제외', '') AS lecEvalSumYn
+				 , excampus.F_CMN_CONF_CODE_NM(OS.LEC_EVAL_TYPE, 'CL107', null, excampus.F_TO_DATE('20140303000000')) as lecEvalType
+                 , NVL(OS.THEO_TC, 0) AS theoTc
+                 , NVL(OS.EPAC_TC, 0) AS epacTc
+                 , (NVL(OS.THEO_TC, 0) + NVL(OS.EPAC_TC, 0)) AS totTc
+			  FROM excampus.CCS_OPEN_SUB OS
+			 WHERE OS.SCH_YEAR_RCD = #{schYearRcd}
+			   AND OS.SMT_RCD = #{smtRcd}
+			   AND OS.REF_KEY =  #{refKey}
+		  ORDER BY OS.SCH_YEAR_RCD,OS.SMT_RCD,OS.SA_CD
+      
+		]]>
+	</select>
+	
+	<select id="selectLectPlanDetailVO1_0" parameterType="lectPlanForm" resultType="lectPlanVO1_0">
+	<![CDATA[
+		SELECT EST_TPL_CD as estTplCd
+				 , SERIAL_NO as serialNo
+				 , EST_FACTOR_RCD as estFactorRcd
+				 , excampus.F_CMN_CONF_CODE_NM(EST_FACTOR_RCD,'CD205', 'CS003KR',excampus.F_TO_DATE('')) AS estFactorRcdNm
+				 , EST_METHOD_RCD as estMethodRcd
+				 , PSC_CII as pscCii
+				 , RFLC_RATE as rflcRate
+				 , REF_KEY as refKey
+			  FROM excampus.CGD_EST_FCTOR
+			 WHERE EST_TPL_CD =#{refKey}
+		]]>
+	</select>
+	
+	
+	
+	<select id="selectLectPlanDetailVO1" parameterType="lectPlanForm" resultType="lectPlanVO1">
+	<![CDATA[
+		       
+       select
+		  CU_CD as cuCd , CU_OBJ_DIV_RCD  as cuObjDivRcd , DIVCLS_CD  as divclsCd  
+      , LAN_DIV_RCD   as lanDivRcd      , SA_CD as saCd
+		  , EXCAMPUS.F_CMN_SAT_NM(A.SA_CD, A.SA_OBJ_DIV_RCD, 'CS003KR', SYSDATE) AS saNm
+		  , A.SA_OBJ_DIV_RCD  as saObjDivRcd    , A.SB_CD as sbCd
+		  , EXCAMPUS.F_CCS_SUB_NM(A.SB_CD, A.SB_OBJ_DIV_RCD, 'CS003KR', SYSDATE) AS sbNm
+		  , A.SB_OBJ_DIV_RCD as sbObjDivRcd     , A.SCH_YEAR_RCD as schYearRcd
+		  , EXCAMPUS.F_CMN_CONF_CODE_NM(A.SCH_YEAR_RCD, 'CA006', 'CS003KR', SYSDATE) AS schYearRcdNm
+		  , A.SMT_RCD as smtRcd
+		  , EXCAMPUS.F_CMN_CONF_CODE_NM(A.SMT_RCD, 'CA003', 'CS003KR', SYSDATE) AS smtRcdNm
+		  , REF_KEY as refKey
+		  , ITEM1  as item1, ITEM2   as item2 , ITEM3   as item3 , ITEM4   as item4 , ITEM5   as item5
+		  , THEME1 as theme1 , THEME2  as theme2 , THEME3   as theme3 , THEME4   as theme4, THEME5  as theme5
+		  , ITVW_TIME as itvwTime, LECT_TYPE  as lectType , SB_SMRY  as sbSmry , LECT_EPS_GOAL  as lectEpsGoal   , FIR_SUB   as firSub     
+		  , SHBK  as shbk   , PRAC_EQUIP  as pracEquip   , REF_SHBK as refShbk , REMARK  as remark   , EMAIL  as email
+		  , TEL_NO1 as telNo1 , TEL_NO2 as telNo2  , TITL_OPT_NM  as titlOptNm  , LSN_EQPMNT  as lsnEqpmnt , HDC_STUD_SUPT as hdcStudSupt
+		  , IMPV_MATT as impvMatt  , ATN_MATT  as atnMatt , ECLASS_APP_YN as eclassAppYn
+		  , EXCAMPUS.F_CMN_CONF_CODE_NM((SELECT LECT_TYPE_RCD FROM EXCAMPUS.CCS_OPEN_SUB AA WHERE AA.REF_KEY = A.REF_KEY), 'CA209', 'CS003KR', SYSDATE) AS lectTypeNm
+		  , EXCAMPUS.F_CCS_APPEND_PROF(A.REF_KEY) AS profNm
+		  , EXCAMPUS.F_CMN_CONF_CODE_NM((SELECT SB_LVL_RCD FROM EXCAMPUS.CCS_OPEN_SUB WHERE A.REF_KEY = REF_KEY), 'CA206', 'CS003KR', SYSDATE) AS sbLvlNm
+		  , (SELECT TLSN_REQ_CAPA1 FROM EXCAMPUS.CCS_OPEN_SUB WHERE A.REF_KEY = REF_KEY) AS reqCapa
+		  , (SELECT (THEO_TC + EPAC_TC) AS PNT FROM EXCAMPUS.CCS_OPEN_SUB WHERE A.REF_KEY = REF_KEY) AS hour
+		  , EXCAMPUS.F_CMN_CONF_CODE_NM((SELECT CMP_DIV_RCD FROM EXCAMPUS.CCS_OPEN_SUB WHERE A.REF_KEY = REF_KEY), 'CA201', 'CS003KR', SYSDATE) AS cmpDivRcdNm 
+		  , HDC_STUD_SUPT  as hdcStudSupt
+		  , IMPV_MATT   as impvMatt
+		  , ATN_MATT   as atnMatt
+		  from EXCAMPUS.EXT_CCS_LECT_SCHE A
+		      where  ( REF_KEY =#{refKey}   and   LAN_DIV_RCD = 'CS003KR')
+		]]>
+	</select>
+	
+	<select id="selectLectPlanDetailVO2" parameterType="lectPlanForm" resultType="lectPlanVO2">
+		<![CDATA[
+		SELECT
+		        C.WEEK_SEQ as weekSeq
+		      , BEG_DT as begDt
+		      , END_DT as endDt
+		      , C.LECT_SMRY as lectSmry
+		      , C.REMARK  as remark
+		 
+		FROM EXCAMPUS.EXT_CCS_LECT_SCHE A
+		   , EXCAMPUS.EXT_CCS_LECT_SCHE_WEEK C
+		   ,(SELECT
+		     WEEK_SEQ
+		      , TO_CHAR(BEG_DT) AS BEG_DT
+		      , TO_CHAR(END_DT) AS END_DT
+		     FROM EXCAMPUS.CCS_MON_WEEK
+		      WHERE SCH_YEAR_RCD = #{schYearRcd}
+		        AND SMT_RCD = #{smtRcd}
+		        AND OBJ_CD = EXCAMPUS.F_CCS_MON_WEEK_OBJ_CD(#{schYearRcd}, #{smtRcd}, '100000', 'CC009OG')
+		 )D
+		WHERE A.REF_KEY = C.REF_KEY
+		  AND D.WEEK_SEQ = C.WEEK_SEQ 
+		  AND A.REF_KEY = #{refKey}
+		  AND A.LAN_DIV_RCD = 'CS003KR'
+		]]>
+	</select>
+	
+	<select id="selectLectPlanDetailVO3" parameterType="lectPlanForm" resultType="lectPlanVO3">
+		<![CDATA[
+		SELECT
+		        C.WEEK_SEQ	as weekSeq    		
+		      , C.EXPERI_RE_FEE  as experiReFee
+		      , C.EXPERI_TITLE	as experiTitle
+		FROM 
+		    EXCAMPUS.EXT_CCS_LECT_SCHE_WEEK C
+		   ,(SELECT
+		     WEEK_SEQ
+		      , TO_CHAR(BEG_DT) AS BEG_DT
+		      , TO_CHAR(END_DT) AS END_DT
+		      FROM EXCAMPUS.CCS_MON_WEEK
+		      WHERE SCH_YEAR_RCD = #{schYearRcd}
+		        AND SMT_RCD =  #{smtRcd}
+		        AND OBJ_CD = EXCAMPUS.F_CCS_MON_WEEK_OBJ_CD(#{schYearRcd}, #{smtRcd}, '100000', 'CC009OG')
+		 )D
+		WHERE D.WEEK_SEQ = C.WEEK_SEQ 
+		  AND C.REF_KEY = #{refKey}
+		]]>
+	</select>
+</mapper>

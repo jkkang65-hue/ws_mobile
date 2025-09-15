@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="MyStud">
+	<select id="selectMyStudentListVO" parameterType="myStudForm" resultType="myStudVO">
+		<![CDATA[
+		SELECT  
+			EXCAMPUS.F_CSR_STUD_NO(STUD_ID) AS studNo
+			, EXCAMPUS.F_CMN_SAT_NM(EXCAMPUS.F_EXT_CSR_GET_STUD_ASGN(STUD_ID, SYSDATE, 2, NULL)  , NULL, 'CS003KR', SYSDATE) AS depNm
+			, EXCAMPUS.F_EXT_CSR_GET_STUD_YEAR_SMT(STUD_ID, SYSDATE, 1)||'학년'  AS procRsltYear
+			, EXCAMPUS.F_CSR_STUD_NM(STUD_ID, 'CS003KR') AS studNm
+		FROM EXCAMPUS.CCR_TLSN_REQ
+		WHERE REF_KEY = #{refKey}
+		AND XCP_DIV_RCD IS NULL
+		ORDER BY studNm 
+		]]>
+	</select>
+</mapper>
+

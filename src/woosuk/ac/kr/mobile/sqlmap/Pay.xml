@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="Pay">
+
+	<!-- 과목별상세수강신청자 명단 -->
+	<resultMap type="woosuk.ac.kr.mobile.vo.PayVO" id="payVO">
+		<result column="OBJ_NO" 		property="objNo" />
+		<result column="ROW_NUM" 	property="rowNum" />
+		<result column="CITEM_NM1" 	property="citemNm1" />
+		<result column="ITEM_CD1" 		property="itemCd1" />
+		<result column="AMT1" 			property="amt1" />
+		<result column="CITEM_NM2"	property="citemNm2" />
+		<result column="ITEM_CD2" 		property="itemCd2" />
+		<result column="AMT2"	 		property="amt2" />
+	</resultMap>
+
+	<select id="selectPay" parameterType="payForm" resultMap="payVO">
+		<![CDATA[
+			SELECT 
+			OBJ_NO
+			, ROW_NUM
+			, MAX(CITEM_NM1) AS CITEM_NM1
+			, MAX(ITEM_CD1)  AS ITEM_CD1
+			, MAX(AMT1)      AS AMT1
+			, MAX(CITEM_NM2) AS CITEM_NM2
+			, MAX(ITEM_CD2)  AS ITEM_CD2
+			, MAX(AMT2)      AS AMT2
+			FROM 
+			(SELECT CITEM_NM AS CITEM_NM1
+			, ITEM_CD AS ITEM_CD1
+			, AMT     AS AMT1
+			, '' AS CITEM_NM2
+			, '' AS ITEM_CD2
+			, NULL AMT2
+			, OBJ_NO
+			, ROW_NUMBER() OVER ( PARTITION BY OBJ_NO ORDER BY TO_NUMBER(PRT_ORD),TO_NUMBER(ITEM_CD)) ROW_NUM 
+			
+			FROM               
+			(SELECT
+			LANG.CITEM_NM AS CITEM_NM
+			, ITEM.ITEM_CD AS ITEM_CD
+			, SLY.AMT AS AMT
+			, SLY.OBJ_NO AS OBJ_NO
+			, ITEM.PRT_ORD
+			FROM 
+			EXCAMPUS.APR_SLY_ITEM ITEM
+			, EXCAMPUS.APR_SLY_ITEM_LANG LANG
+			, EXCAMPUS.EXT_APR_SLY_DESC SLY
+			
+			WHERE ITEM.ITEM_CD = SLY.ITEM_CD
+			AND ITEM.ITEM_CD = LANG.ITEM_CD
+			AND ITEM.PAYR_DUC_DIV_RCD = 'CY103PMNT'
+			AND LANG.LAN_DIV_RCD  = 'CS003KR'
+			AND SLY.PAYR_YM = #{payDate}
+			AND SLY.PROC_DIV_RCD ='CY105001'
+			AND SLY.OBJ_NO = #{userId} )
+			
+			UNION ALL
+			
+			SELECT 
+			'' AS CITEM_NM1
+			, '' AS ITEM_CD1
+			, NULL  AS AMT1
+			, CITEM_NM AS CITEM_NM2
+			, ITEM_CD AS ITEM_CD2
+			, AMT AS AMT2
+			, OBJ_NO
+			, ROW_NUMBER() OVER ( PARTITION BY OBJ_NO ORDER BY TO_NUMBER(PRT_ORD),TO_NUMBER(ITEM_CD)) ROW_NUM
+			FROM               
+			(SELECT
+			LANG.CITEM_NM AS CITEM_NM
+			, ITEM.ITEM_CD AS ITEM_CD
+			, SLY.AMT AS AMT
+			, SLY.OBJ_NO AS OBJ_NO
+			, ITEM.PRT_ORD
+			FROM 
+			EXCAMPUS.APR_SLY_ITEM ITEM
+			, EXCAMPUS.APR_SLY_ITEM_LANG LANG
+			, EXCAMPUS.EXT_APR_SLY_DESC SLY
+			WHERE
+			ITEM.ITEM_CD = SLY.ITEM_CD
+			AND ITEM.ITEM_CD = LANG.ITEM_CD
+			AND ITEM.PAYR_DUC_DIV_RCD = 'CY103DUC'
+			AND LANG.LAN_DIV_RCD = 'CS003KR'
+			AND SLY.PAYR_YM= #{payDate}
+			AND SLY.PROC_DIV_RCD ='CY105001'
+			AND SLY.OBJ_NO = #{userId} ))
+			WHERE EXISTS 
+			(SELECT 1
+			FROM EXCAMPUS.APR_SLY_CLOSE
+			WHERE PAYR_YM = #{payDate}
+			AND PROC_DIV_RCD = 'CY105001'
+			AND PAYSLIP_REE_YN = 'Y'
+			AND CLOSE_DT IS NOT NULL)
+			AND TO_CHAR((SYSDATE - 365),'YYYYMM') < #{payDate}
+			GROUP BY OBJ_NO, ROW_NUM
+			ORDER BY OBJ_NO, ROW_NUM
+		]]>
+	</select>
+	
+</mapper>

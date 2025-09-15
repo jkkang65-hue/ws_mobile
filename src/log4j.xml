@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE log4j:configuration PUBLIC "-//LOGGER" "log4j.dtd">
+
+<log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/">
+
+	<!-- Appenders -->
+	<appender name="console" class="org.apache.log4j.ConsoleAppender">
+		<layout class="org.apache.log4j.PatternLayout">
+			<param name="ConversionPattern" value="%d %5p (%13F:%L) [%c] %m%n" />
+		</layout>
+	</appender>
+
+	<!-- 날짜별 로그 -->	
+	<appender name="dailyRollingFile" class="org.apache.log4j.DailyRollingFileAppender">
+		<!-- ref.) attr : FileAppender + DatePattern -->
+		<param name="File" value="../logs/mobile.log" />
+		<param name="Append" value="true" />
+		<!--
+			SimpleDateFormat 을 따름. ex.) .yyyy-ww : 첫날 기준 매주마다, .yyyy-MM-dd-HH-mm
+			: 매분마다
+		-->
+		<param name="DatePattern" value=".yyyy-MM-dd" />
+		<layout class="org.apache.log4j.PatternLayout">
+			<param name="ConversionPattern" value="%t> [%d{yyyy-MM-dd HH:mm:ss}] (%13F:%L) [%c{1}] [%L] [%p] %m %n" />
+		</layout>
+	</appender>
+	
+	<logger name="java.sql">
+		<level value="OFF" />
+		<appender-ref ref="dailyRollingFile" />
+		<appender-ref ref="console" />
+	</logger>
+	
+	<!-- log SQL with timing information, post execution -->
+	<logger name="jdbc.sqltiming" additivity="false">
+		<level value="OFF" />
+		<appender-ref ref="dailyRollingFile" />
+		<appender-ref ref="console" />
+	</logger>
+	
+	<!-- 3rdparty Loggers -->
+	<logger name="org.springframework.core">
+		<level value="OFF" />
+		<appender-ref ref="dailyRollingFile" />
+		<appender-ref ref="console" />
+	</logger>
+
+	<logger name="org.springframework.beans">
+		<level value="OFF" />
+		<appender-ref ref="dailyRollingFile" />
+		<appender-ref ref="console" />
+	</logger>
+
+	<logger name="org.springframework.context">
+		<level value="OFF" />
+		<appender-ref ref="dailyRollingFile" />
+		<appender-ref ref="console" />
+	</logger>
+
+	<logger name="org.springframework.web">
+		<level value="OFF" />
+		<appender-ref ref="dailyRollingFile" />
+		<appender-ref ref="console" />
+	</logger>
+
+	<!-- Root Logger -->
+	<root>
+		<priority value="OFF" />
+		<appender-ref ref="dailyRollingFile" />
+		<appender-ref ref="console" />
+	</root>
+
+</log4j:configuration>

@@ -1,0 +1,25 @@
+@charset "utf-8";
+/* ---Board Common--- */
+
+.self_photo
+{margin:0 auto;
+width:200px;
+height:267px;
+background-image:url(../img/photo.jpg);
+background-size:200px 267px; 
+text-align: center; 
+vertical-align: middle; 
+background-repeat: no-repeat; 
+}
+.bar_code
+{margin:0 auto;
+width:200px;
+height:100%;
+background-size:200px 30px; 
+text-align: center; 
+vertical-align: middle; 
+background-repeat: no-repeat; 
+}
+
+/* inline css에서 지정한 width 보다 크면 ... 과같이 말줄임 적용  */
+.ellipsis{overflow:hidden; text-overflow:ellipsis;white-space:nowrap;}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Loan">
+
+	<resultMap id="selectLoanResultVO" type="woosuk.ac.kr.mobile.vo.LoanVO" >
+		<result property="loanNo" 		column="LOAN_NO" 	/>
+		<result property="schYearRcd" 	column="SCH_YEAR_RCD" />
+		<result property="smtRcd" 		column="SMT_RCD" />
+		<result property="studId" 		column="STUD_ID" />
+		<result property="loanAmt" 		column="LOAN_AMT" />
+		<result property="remark" 		column="REMARK" />
+	</resultMap>
+
+	<select id="selectLoanResult" parameterType="LoanForm" resultMap="selectLoanResultVO">
+		<![CDATA[
+		SELECT LOAN_NO
+	      ,SCH_YEAR_RCD
+	      ,SMT_RCD
+	      ,STUD_ID
+	      ,LOAN_AMT
+	      ,REMARK
+		FROM EXCAMPUS.EXT_CSS_LOAN_RTN_NUM
+		  WHERE SCH_YEAR_RCD = #{schYearRcd}
+	      AND SMT_RCD = #{smtRcd}
+	      AND STUD_ID = #{studId}
+		]]>
+	</select>
+</mapper>

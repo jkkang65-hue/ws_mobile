@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="idCard">
+	<select id="selectIdCardStdDetailVO" parameterType="idCardForm" resultType="idCardVO">
+		<![CDATA[
+		SELECT
+		     ((SELECT CD_PRP1 FROM excampus.CMN_CODE WHERE CD = 'CSR12001')	||	'csr/std.csr.StdCsrImage.ex?strCommand=getStudImage&imgName='|| PHOTO_FILE_PATH) AS photo
+		    ,REP_NM as repNm 
+		    ,BIRTHDAY as birthday 
+		    ,excampus.F_CMN_OGT_NM(excampus.F_EXT_GET_UP_OG_FROM_SA(excampus.F_CSR_SA_CD(STUD_ID, NULL, NULL), 'CS003KR', SYSDATE, 2), NULL, 'CS003KR', SYSDATE) AS ogNm
+		    ,excampus.F_CSR_SA_NM(STUD_ID, SYSDATE, 'CS003KR', 'Y') AS saNm
+		    ,stud_no as studNo
+		FROM excampus.CSR_SHREG
+		where stud_id	=	#{userId}
+		]]>
+	</select>
+
+	<select id="selectIdCardEmpDetailVO" parameterType="idCardForm" resultType="idCardVO">
+		<![CDATA[
+		SELECT
+			((SELECT CD_PRP1 FROM EXCAMPUS.CMN_CODE WHERE CD = 'CSR12001')	||	'std.aps.StdApsImage.ex?strCommand=getPrsnImage&imgName='||	PRSN.PHOTO_FILE_PATH	||	'&strStaffNo='	||	PRSN.STAFF_NO ) AS photo
+			,PRSN.REP_NM as repNm 
+			,PRSN.BIRTHDAY as birthday 
+			,'' AS ogNm
+			,'' AS saNm
+			,PRSN.STAFF_NO as studNo
+		FROM	EXCAMPUS.APS_PRSN PRSN
+		WHERE	PRSN.OBJ_NO = #{userId}
+		]]>
+	</select>
+</mapper>

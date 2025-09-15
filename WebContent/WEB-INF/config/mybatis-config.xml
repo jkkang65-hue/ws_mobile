@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+	<typeAliases>
+		<typeAlias alias="loginForm" type="woosuk.ac.kr.mobile.vo.LoginForm"   />
+		<typeAlias alias="loginVO" type="woosuk.ac.kr.mobile.vo.LoginVO" />
+		<typeAlias alias="idCardForm" type="woosuk.ac.kr.mobile.vo.IdCardForm" />
+		<typeAlias alias="idCardVO" type="woosuk.ac.kr.mobile.vo.IdCardVO" />
+		<typeAlias alias="myInfoForm" type="woosuk.ac.kr.mobile.vo.MyInfoForm" />
+		<typeAlias alias="myInfoVO" type="woosuk.ac.kr.mobile.vo.MyInfoVO" />
+		<typeAlias alias="timeTableForm" type="woosuk.ac.kr.mobile.vo.TimeTableForm" />
+		<typeAlias alias="timeTableVO" type="woosuk.ac.kr.mobile.vo.TimeTableVO" />
+		<typeAlias alias="rawTimeTableVO" type="woosuk.ac.kr.mobile.vo.RawTimeTableVO" />
+		<typeAlias alias="gradeForm" type="woosuk.ac.kr.mobile.vo.GradeForm" />
+		<typeAlias alias="gradeVO" type="woosuk.ac.kr.mobile.vo.GradeVO" />
+		<typeAlias alias="regFeeForm" type="woosuk.ac.kr.mobile.vo.RegFeeForm" />
+		<typeAlias alias="regFeeVO" type="woosuk.ac.kr.mobile.vo.RegFeeVO" />
+		<typeAlias alias="loanForm" type="woosuk.ac.kr.mobile.vo.LoanForm" />
+		<typeAlias alias="loanVO" type="woosuk.ac.kr.mobile.vo.LoanVO" />
+		<typeAlias alias="domApplyResultForm" type="woosuk.ac.kr.mobile.vo.DomApplyResultForm" />
+		<typeAlias alias="domApplyResultVO" type="woosuk.ac.kr.mobile.vo.DomApplyResultVO" />
+		<typeAlias alias="domGngOutRegistForm" type="woosuk.ac.kr.mobile.vo.DomGngOutRegistForm" />
+		<typeAlias alias="domGngOutRegistVO" type="woosuk.ac.kr.mobile.vo.DomGngOutRegistVO" />
+		<typeAlias alias="bookRentForm" type="woosuk.ac.kr.mobile.vo.BookRentForm" />
+		<typeAlias alias="bookRentVO" type="woosuk.ac.kr.mobile.vo.BookRentVO" />
+		<typeAlias alias="payForm" type="woosuk.ac.kr.mobile.vo.PayForm" />
+		<typeAlias alias="payVO" type="woosuk.ac.kr.mobile.vo.PayVO" />
+		<typeAlias alias="myLectForm" type="woosuk.ac.kr.mobile.vo.MyLectForm" />
+		<typeAlias alias="myLectVO" type="woosuk.ac.kr.mobile.vo.MyLectVO" />
+		<typeAlias alias="myStudForm" type="woosuk.ac.kr.mobile.vo.MyStudForm" />
+		<typeAlias alias="myStudVO" type="woosuk.ac.kr.mobile.vo.MyStudVO" />
+		<typeAlias alias="userMasterVO" type="woosuk.ac.kr.mobile.vo.UserMasterVO" />
+		<typeAlias alias="currentDataVO" type="woosuk.ac.kr.mobile.vo.CurrentDataVO" />
+		<typeAlias alias="lectPlanForm" type="woosuk.ac.kr.mobile.vo.LectPlanForm" />
+		<typeAlias alias="lectPlanVO1" type="woosuk.ac.kr.mobile.vo.LectPlanVO1" />
+		<typeAlias alias="lectPlanVO1_0" type="woosuk.ac.kr.mobile.vo.LectPlanVO1_0" />
+		<typeAlias alias="lectPlanVO1_1" type="woosuk.ac.kr.mobile.vo.LectPlanVO1_1" />
+		<typeAlias alias="lectPlanVO2" type="woosuk.ac.kr.mobile.vo.LectPlanVO2" />
+		<typeAlias alias="lectPlanVO3" type="woosuk.ac.kr.mobile.vo.LectPlanVO3" />
+	</typeAliases>
+	<mappers>
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/Login.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/MyLect.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/MyStud.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/IdCard.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/MyInfo.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/TimeTable.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/Grade.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/LectPlan.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/RegFee.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/Loan.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/DomApplyResult.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/DomGngOutRegist.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/BookRent.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/Pay.xml" />
+		<mapper resource="woosuk/ac/kr/mobile/sqlmap/CurrentData.xml" />
+	</mappers>
+</configuration>

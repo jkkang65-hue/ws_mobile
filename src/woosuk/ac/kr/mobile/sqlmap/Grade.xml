@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Grade">
+
+	<resultMap id="selectGradeResultVO" type="woosuk.ac.kr.mobile.vo.GradeVO" >
+		<result property="sbNm" 	column="SB_NM" 	/>
+		<result property="pnt" 		column="PNT" />
+		<result property="scr" 		column="SCR" />
+		<result property="reqPnt" 	column="REQ_PNT_TOT" />
+		<result property="getPnt" 	column="GET_PNT_TOT" />
+		<result property="avgScr" 	column="AVG_SCR" />
+	</resultMap>
+
+	<select id="selectGradeResult" parameterType="gradeForm" resultMap="selectGradeResultVO">
+		<![CDATA[		
+		SELECT BEG_DT
+		     , DIVCLS_CD
+		     , END_DT
+		     , OBJ_DIV_RCD
+		     , REC_CD
+		     , STUD_ID
+		     , REF_KEY
+		     , SCH_YEAR_RCD
+		     , SMT_RCD
+		     , SUM_SMT_RCD
+		     , CMP_DIV_RCD
+		     , REC_STD_RCD
+		     , REQ_PNT AS PNT
+		     , SUM(REQ_PNT) OVER (PARTITION BY STUD_ID ) AS REQ_PNT_TOT
+		     , GET_PNT
+		     , SUM(GET_PNT) OVER (PARTITION BY STUD_ID ) AS GET_PNT_TOT
+		     , EST_PNT
+		     , GP
+		     , SCR
+		          , ROUND(SUM(EST_PNT*SCR) OVER (PARTITION BY STUD_ID) /  
+		       (SELECT DISTINCT SUM(EST_PNT) OVER (PARTITION BY STUD_ID )AS REQ_PNT_TOT  
+		         FROM EXCAMPUS.CGD_REC  
+		        WHERE SCH_YEAR_RCD = #{schYearRcd}  
+		          AND SMT_RCD = #{smtRcd}  
+		          AND STUD_ID = #{studId}  
+		       ), 2  )AS AVG_SCR  
+		     , GRD_RCD
+		     , RE_TLSN_SCH_YEAR_RCD
+		     , RE_TLSN_SMT_RCD
+		     , RE_TLSN_SB_CD
+		     , RE_TLSN_DIV_RCD
+		     , REC_CORR_DTHR
+		     , REC_CORR_RSN
+		     , DEL_DIV_RCD
+		     , DEL_RSN
+		     , REC_DIV_RCD
+		     , DCL_RCD
+		     , REC_TRSF_YN
+		     , RCOG_REC_PRP_RCD
+		     , CRT_DTHR
+		     , CRT_USER_ID
+		     , CRT_PGM_ID
+		     , CRT_IP_MAC
+		     , UPD_DTHR
+		     , UPD_USER_ID
+		     , UPD_PGM_ID
+		     , UPD_IP_MAC
+		     , PNT_RSN   
+		     , EXCAMPUS.F_CMN_OBJ_NM(OBJ_DIV_RCD, REC_CD, #{lanDivRcd}, END_DT) AS SB_NM 
+		     , EXCAMPUS.F_CCS_SUB_NM(RE_TLSN_SB_CD, 'CC009SB', #{lanDivRcd}, END_DT) AS RE_TLSN_SB_CD_NM 
+		     , EXCAMPUS.F_CCS_DCL_EXTEND_STRING_NM(REF_KEY, #{lanDivRcd}, SYSDATE) AS DCL_RCD_NM 
+		     , EXCAMPUS.F_CCS_DCL_EXTEND_STRING_CD(REF_KEY) AS DCL_RCD_CD
+		     , EXCAMPUS.F_CSR_STUD_NO(STUD_ID) AS STUD_NO 
+		  FROM EXCAMPUS.CGD_REC 
+		 WHERE STUD_ID = #{studId} 
+		       AND SCH_YEAR_RCD = #{schYearRcd} 
+		       AND SMT_RCD = #{smtRcd} 
+		       AND NVL(DEL_DIV_RCD, 'X') NOT IN ( 'CD20110', 'CD20111' ) 
+		ORDER BY SCH_YEAR_RCD, SMT_RCD		  
+		]]>
+	</select>
+</mapper>

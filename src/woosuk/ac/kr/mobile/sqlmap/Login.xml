@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="Login">
+	<resultMap type="woosuk.ac.kr.mobile.vo.LoginVO" id="loginVO">
+		<id column="ESNTL_ID" property="id" />
+		<result column="USER_ID" property="userId" />
+		<result column="PASSWORD" property="password" />
+		<result column="USER_NM" property="name" />
+		<result column="USER_ZIP" property="userZip" />
+		<result column="USER_ADRES" property="userAdres" />
+		<result column="USER_EMAIL" property="userEmail" />
+		<result column="GROUP_ID" property="groupId" />
+		<result column="USER_SE" property="userSe" />
+		<result column="ORGNZT_ID" property="orgnztId" />
+		<result column="TEL_NUM" property="telNum" />
+		<result column="DEPT_NM" property="deptNm" />
+		<result column="EMPNO" property="empNo" />
+		<result column="GRADE_SE" property="gradeSe" />
+		<result column="OFFM_TELNO" property="offmTelNo" />
+		<result column="ADMIN_AT" property="adminAt" />
+	</resultMap>
+	<resultMap type="woosuk.ac.kr.mobile.vo.UserMasterVO" id="userMasterVO">
+		<id column="ESNTL_ID" property="esntlId" />
+		<result column="USER_ID" property="userId" />
+		<result column="USER_SE_ORI" property="userSeOri" />
+		<result column="USER_SE" property="userSe" />
+		<result column="ADMIN_AT" property="adminAt" />
+		<result column="EMPNO" property="empNo" />
+		<result column="SCLPST_STTUS_SE" property="sclpstSttusSe" />
+		<result column="MULTI_SCLIPST" property="multiSclipst" />
+		<result column="CPR_SE" property="cprSe" />
+		<result column="CAMPUS_SE" property="campusSe" />
+		<result column="CAMPUS_NM" property="campusNm" />
+		<result column="OFCPS_SE" property="ofcpsSe" />
+		<result column="UNIV_GDHL_NO" property="univgdhlNo" />
+		<result column="DEPT_NO" property="deptNo" />
+		<result column="DEPT_NM" property="deptNm" />
+		<result column="JBLN_SE" property="jblnSe" />
+		<result column="JBGP_SE" property="jbgpSe" />
+		<result column="CLSF_SE" property="clsfSe" />
+		<result column="GRADE_SE" property="gradeSe" />
+		<result column="APPNT_SE" property="appntSe" />
+		<result column="APPNT_GROUP_SE" property="appntGroupSe" />
+		<result column="USER_NM_K" property="userNmK" />
+		<result column="USER_NM_E" property="userNmE" />
+		<result column="USER_NM_C" property="userNmC" />
+		<result column="SEXDSTN_SE" property="sexdstnSe" />
+		<result column="FRGNR_AT" property="frgnrAt" />
+		<result column="NLTY_SE" property="nltySe" />
+		<result column="ZIP" property="zip" />
+		<result column="ADRES1" property="adres1" />
+		<result column="ADRES2" property="adres2" />
+		<result column="EMAIL" property="email" />
+		<result column="OWNHOM_TELNO" property="ownhomTelno" />
+		<result column="OFFM_TELNO" property="offmTelno" />
+		<result column="MBTLNUM" property="mbtlNum" />
+		<result column="INOUT" property="inOut" />
+		<result column="MAJOR_NO" property="majorNo" />
+		<result column="PID" property="pid" />
+		<result column="LOGIN_ID" property="loginId" />
+		<result column="OBJ_NO" property="objNo" />
+		<result column="PWD" property="pwd" />
+		<result column="INP_ID" property="inpId" />
+		<result column="INP_DT" property="inpDt" />
+		<result column="INP_IP" property="inpIp" />
+		<result column="UPD_ID" property="updId" />
+		<result column="UPD_DT" property="updDt" />
+		<result column="UPD_IP" property="updIp" />
+	</resultMap>
+	<select id="selectLoginVO" parameterType="loginForm" resultMap="loginVO">
+		<![CDATA[
+		SELECT
+			ESNTL_ID,
+			USER_ID,
+			PASSWORD,
+			USER_NM,
+			USER_ZIP,
+			USER_ADRES,
+			USER_EMAIL,
+			GROUP_ID,
+			USER_SE,
+			ORGNZT_ID,
+			TEL_NUM,
+			DEPT_NM,
+			EMPNO,
+			GRADE_SE,
+			OFFM_TELNO,
+			ADMIN_AT
+		FROM	COMVNUSER
+		WHERE	USER_ID = #{id}
+		]]>
+	</select>
+	<select id="selectUserMasterVO" parameterType="loginForm" resultMap="userMasterVO">
+		<![CDATA[
+		SELECT
+			ESNTL_ID,
+			USER_ID,
+			USER_SE_ORI,
+			USER_SE  ,
+			ADMIN_AT,
+			EMPNO,
+			SCLPST_STTUS_SE,
+			MULTI_SCLIPST,
+			CPR_SE,
+			CAMPUS_SE,
+			CAMPUS_NM,
+			OFCPS_SE,
+			UNIV_GDHL_NO,
+			DEPT_NO,
+			DEPT_NM,
+			JBLN_SE,
+			JBGP_SE,
+			CLSF_SE,
+			GRADE_SE,
+			APPNT_SE,
+			APPNT_GROUP_SE,
+			USER_NM_K,
+			USER_NM_E,
+			USER_NM_C,
+			SEXDSTN_SE,
+			FRGNR_AT,
+			NLTY_SE,
+			ZIP,
+			ADRES1,
+			ADRES2,
+			EMAIL,
+			OWNHOM_TELNO,
+			OFFM_TELNO,
+			MBTLNUM,
+			INOUT,
+			MAJOR_NO,
+			PID,
+			LOGIN_ID,
+			OBJ_NO,
+			PWD,
+			INP_ID,
+			INP_DT,
+			INP_IP,
+			UPD_ID,
+			UPD_DT,
+			UPD_IP			
+		FROM COMVUSERMASTER
+		WHERE	LOGIN_ID = #{id}
+		]]>
+	</select>
+	
+	<select id="selectUserPwd" parameterType="loginForm" resultType="String">
+		<![CDATA[
+		SELECT 
+			PWD.LOGIN_PWD,
+			A.EMPNO
+		from  EXCAMPUS.VH_TC_SYS_USER_ACNT PTL INNER JOIN EXCAMPUS.TC_SYS_CRYPTO_PWD$$ PWD ON PTL.LOGIN_ID = PWD.LOGIN_ID
+  		INNER JOIN EXCAMPUS.VH_ECLASS_USER_ACNT A ON A.EMPNO = PTL.EMPNO
+  		where 1=1 and PTL.EMPNO =#{id}
+		]]>
+	</select>
+	
+</mapper>

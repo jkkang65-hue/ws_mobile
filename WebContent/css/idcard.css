@@ -1,0 +1,48 @@
+@charset "utf-8";
+/* ---Board Common--- */
+.self_photo {
+	margin: 0 auto;
+	width: 284px;
+	height: 420px;
+	background-image: url(../img/photo.jpg);
+	background-size: 284px 410px;
+	text-align: center;
+	vertical-align: middle;
+	background-repeat: no-repeat;
+}
+
+.bar_code {
+	margin: 0 auto;
+	width: 255px;
+	height: 100%;
+	overflow: hidden;
+	text-align: center;
+	vertical-align: middle;
+	background-repeat: no-repeat;
+}
+
+.content_wrap {
+	
+}
+
+.bar_wrap {
+	width: 300px;
+	height: 590px;
+}
+
+.bar_wrap_detail {
+	width: 330px;
+	height: 457px;
+}
+
+.bar_code2 {
+	position: absolute;
+	z-index: 999;
+	margin-top: 130px; 
+	margin-left: -50px;
+	transform: rotate(90deg);
+	-webkit-transform: rotate(90deg);
+	-ms-transform: rotate(90deg);
+	-moz-transform: rotate(90deg);
+	-o-transform: rotate(90deg);
+}

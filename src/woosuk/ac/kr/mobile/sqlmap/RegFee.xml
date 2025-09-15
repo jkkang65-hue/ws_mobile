@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="RegFee">
+
+	<resultMap id="selectRegFeeVO" type="woosuk.ac.kr.mobile.vo.RegFeeVO" >
+		<result property="schYearNm" 	column="SCH_YEAR_NM" 	/>
+		<result property="smtNm" 		column="SMT_NM" />
+		<result property="payAmt" 		column="PAY_AMT" />
+		<result property="amtAdmPay" 	column="AMT_ADM_PAY" />
+		<result property="amtSchPay" 	column="AMT_SCH_PAY" />
+		<result property="scalAmt" 		column="SCAL_AMT" />
+	</resultMap>
+
+	<select id="selectRegFeeResult" parameterType="regFeeForm" resultMap="selectRegFeeVO">
+		<![CDATA[
+		SELECT 
+			 EXCAMPUS.F_CMN_CONF_CODE_NM(REG_FEE.SCH_YEAR_RCD, 'CA006', 'CS003KR', NULL)  SCH_YEAR_NM, 
+			 EXCAMPUS.F_CMN_CONF_CODE_NM(REG_FEE.SMT_RCD, 'CA003', 'CS003KR', NULL)  SMT_NM,           
+			 CASE WHEN 'Y'  = 'Y' THEN REG_FEE.PROC_DT                         
+			      ELSE CASE WHEN REG_FEE.DESC_TYPE_CD = 'CR302REF' THEN PROC_PLAN_DT
+			                ELSE REG_FEE.PROC_DT
+			           END
+			  END PAY_DT,   
+			 REG_FEE.AMT_ADM_PAY,                                                             
+			 REG_FEE.AMT_SCH_PAY,                                                            
+			   SCAL.SCAL_NM SCAL_NM,                                                         
+			   SCAL.SCAL_AMT SCAL_AMT,                                                       
+			   NVL(REG_FEE.AMT_ADM_PAY,0) + NVL(REG_FEE.AMT_SCH_PAY,0) - NVL(SCAL.SCAL_AMT, 0) AS PAY_AMT,    
+			 CASE WHEN REG_FEE.DESC_TYPE_CD <> 'CR302REF' AND REG_FEE.DIV_PAY_SEQ IS NULL THEN '등록'
+			      WHEN REG_FEE.DESC_TYPE_CD <> 'CR302REF' AND REG_FEE.DIV_PAY_SEQ IN (1, 2, 3) THEN '분납'||TO_CHAR(REG_FEE.DIV_PAY_SEQ)||'차'
+			      WHEN REG_FEE.DESC_TYPE_CD = 'CR302REF' THEN '환불'
+			      ELSE ''
+			 END REG_DIV_NM,        /*등록여부*/
+			 EXCAMPUS.F_CMN_CONF_CODE_NM(REG_FEE.PAY_ACCT_RCD, 'CR303', 'CS003KR', NULL)  PAY_ACCT_RCD_NM 
+			FROM (
+			 SELECT PAY.STUD_ID STUD_ID,
+			        PAY.SCH_YEAR_RCD SCH_YEAR_RCD,
+			        PAY.SMT_RCD SMT_RCD,
+			        PAY.PROC_DT PROC_DT,
+			        PAY.PROC_PLAN_DT PROC_PLAN_DT,
+			        PAY.DESC_TYPE_CD DESC_TYPE_CD,
+			        DECODE(PAY.DESC_TYPE_CD, 'CR302REC', 1, 2) GBN,     
+			        SUM(CASE CODE.CD_PRP2 WHEN 'Y' THEN PAY.AMT ELSE 0 END) AMT_ADM_PAY,   
+			        SUM(CASE CODE.CD_PRP1 WHEN 'Y' THEN PAY.AMT ELSE 0 END) AMT_SCH_PAY,   
+			        DIV_DTL.DIV_PAY_SEQ DIV_PAY_SEQ,
+			        PAY.PAY_ACCT_RCD PAY_ACCT_RCD,
+			        PAY.PROC_RSN_RCD PROC_RSN_RCD,
+			        TO_CHAR(PAY.REFUND_TRANS_RATE_NUR) || '/' || TO_CHAR(PAY.REFUND_TRANS_RATE_DEN) REFUND_RATE,
+			        DECODE(PAY.DESC_TYPE_CD, 'CR302REC', PAY.PAY_GRP_KEY, 'Z') PAY_GRP_KEY
+			   FROM EXCAMPUS.CRS_REG_FEE_PAY PAY, EXCAMPUS.CRS_ITEM ITEM, EXCAMPUS.CRS_DIV_PAY_DTL DIV_DTL, EXCAMPUS.CMN_CODE CODE
+			  WHERE PAY.ITEM_CD = ITEM.ITEM_CD
+			    AND ITEM.ITEM_TYPE_RCD = 'CR50101'
+			    AND PAY.REG_CLS_RCD = 'CR30101'
+			    AND PAY.DESC_TYPE_CD IN ('CR302REC', 'CR302EXH', 'CR302REF') 
+			    AND ('Y' IS NULL OR ('Y'= 'Y' AND PAY.PROC_DT IS NOT NULL))   
+			    AND PAY.DIV_PAY_NO =  DIV_DTL.DIV_PAY_NO(+)
+			    AND PAY.DIV_PAY_SERIAL_NO = DIV_DTL.DIV_PAY_SERIAL_NO(+)
+			    AND 'CRS005'||PAY.ITEM_CD = CODE.CD(+)
+			    AND CODE.LAN_DIV_RCD(+) = 'CS003KR'
+			GROUP BY PAY.STUD_ID, PAY.SCH_YEAR_RCD, PAY.SMT_RCD, PAY.PROC_DT, PAY.PROC_PLAN_DT, PAY.DESC_TYPE_CD, 
+			        DIV_DTL.DIV_PAY_SEQ, PAY.PAY_ACCT_RCD, PAY.PROC_RSN_RCD, PAY.REFUND_TRANS_RATE_NUR, PAY.REFUND_TRANS_RATE_DEN, PAY.PAY_GRP_KEY  
+			 ) REG_FEE,
+			 (           
+			 SELECT PMNT.STUD_ID,
+			        PMNT.SCH_YEAR_RCD,
+			        PMNT.SMT_RCD,
+			        DECODE(PMNT.PROC_TYPE_RCD, 'CH303PMT', 1, 2) GBN,  
+			        DECODE(PMNT.PROC_TYPE_RCD, 'CH303PMT', PMNT.PAY_GRP_KEY, 'Z') PAY_GRP_KEY,
+			        EXCAMPUS.F_CSS_SCAL_FEE_NM(MIN(STUD.SCAL_FEE_CD), 'CC009SS', 'CS003KR', EXCAMPUS.F_TO_DATE(EXCAMPUS.F_SCH_DATE('CA0071000',PMNT.SCH_YEAR_RCD,PMNT.SMT_RCD,'ED_DT','',''))) SCAL_NM,																					
+			  SUM(PMNT.AMT) SCAL_AMT    																									
+			 FROM EXCAMPUS.CSS_SCAL_STUD_PMNT PMNT, EXCAMPUS.CSS_SCAL_STUD STUD													
+			WHERE STUD.SCH_YEAR_RCD = PMNT.SCH_YEAR_RCD													
+			AND STUD.SMT_RCD      = PMNT.SMT_RCD													
+			AND STUD.STUD_ID      = PMNT.STUD_ID													
+			AND STUD.SERIAL_NO    = PMNT.SERIAL_NO													
+			AND STUD.PROC_STAT_RCD = 'CH301CFM'													
+			AND STUD.PMNT_DIV_RCD = 'CH001BEF'													
+			AND PMNT.PROC_TYPE_RCD IN ('CH303PMT', 'CH303RCC')													
+			AND PMNT.PROC_PLAN_DT IS NOT NULL																																																	
+			GROUP BY PMNT.STUD_ID, PMNT.SCH_YEAR_RCD, PMNT.SMT_RCD, PROC_TYPE_RCD, PMNT.PAY_GRP_KEY        
+			   ) SCAL 
+			WHERE REG_FEE.STUD_ID = SCAL.STUD_ID(+)
+			AND REG_FEE.SCH_YEAR_RCD = SCAL.SCH_YEAR_RCD(+)
+			AND REG_FEE.SMT_RCD = SCAL.SMT_RCD(+)
+			AND REG_FEE.GBN = SCAL.GBN(+)
+			AND REG_FEE.PAY_GRP_KEY = SCAL.PAY_GRP_KEY(+)
+			AND REG_FEE.STUD_ID =#{userId}
+			ORDER BY REG_FEE.SCH_YEAR_RCD ASC, REG_FEE.SMT_RCD ASC
+		]]>
+	</select>
+</mapper>

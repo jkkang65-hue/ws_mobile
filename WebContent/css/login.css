@@ -1,0 +1,17 @@
+@charset "utf-8";
+/* ---Board Common--- */
+.self_photo {
+	margin: 0 auto;
+	min-width: 200px;
+	max-width: 300px;
+	height: 70px;
+	background-image: url(../img/login_logo.png);
+	background-size: 100% 70px;
+	text-align: center;
+	vertical-align: middle;
+	background-repeat: no-repeat;
+}
+
+.content_wrap {
+	padding: 20px !important;
+}

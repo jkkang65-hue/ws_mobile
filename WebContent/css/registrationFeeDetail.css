@@ -1,0 +1,33 @@
+@charset "utf-8";
+/* ---Board Common--- */
+.self_photo
+{margin:0 auto;
+width:200px;
+height:267px;
+background-image:url(../img/photo.jpg);
+background-size:200px 267px; 
+text-align: center; 
+vertical-align: middle; 
+background-repeat: no-repeat; 
+}
+.bar_code
+{margin:0 auto;
+width:200px;
+height:30px;
+background-image:url(../img/bar_code.jpg);
+background-size:200px 30px; 
+text-align: center; 
+vertical-align: middle; 
+background-repeat: no-repeat; 
+}
+.tdleft_t1{width:30%; text-align:right; padding-right:5px;}
+.tdright_t1{width:70%;text-align:center;}
+
+.tdleft1{width:30%; text-align:right; padding-right:5px;}
+.tdright1{width:25%;text-align:center;}
+.border1gray{border:1px #CCCCCC solid;}
+
+.txtalign_lf{text-align:left !important;}
+.txtalign_ct{text-align:center !important;}
+.txtalign_rt{text-align:right !important;}
+.padding_ltrf5{padding-left:5px !important;padding-right:5px !important;}

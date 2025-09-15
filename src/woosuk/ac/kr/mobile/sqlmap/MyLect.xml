@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="MyLect">
+	<!-- 과목별상세수강신청자 명단 -->
+	<resultMap type="woosuk.ac.kr.mobile.vo.MyLectVO" id="myLectVO">
+		<id column="REF_KEY" property="refKey" />
+		<result column="DIVCLS_CD" property="divclsCd" />
+		<result column="SB_NM" property="sbNm" />
+		<result column="COUNT" property="count" />
+	</resultMap>
+
+	<select id="selectMyLectureListVO" parameterType="myLectForm" resultMap="myLectVO">
+	<![CDATA[
+		SELECT 
+			A.DIVCLS_CD,
+			A.SB_NM,
+			(SELECT COUNT(*) FROM EXCAMPUS.CCR_TLSN_REQ WHERE REF_KEY = A.REF_KEY AND XCP_DIV_RCD IS NULL) as COUNT,
+			A.REF_KEY
+		FROM (	SELECT 
+				DIVCLS_CD, 
+				EXCAMPUS.F_CCS_SUB_NM(SB_CD, 'CC009SB', 'CS003KR', SYSDATE) AS SB_NM, 
+				EXCAMPUS.F_CCS_APPEND_PROF_NO(REF_KEY) AS PROF_NO, 
+				REF_KEY
+				FROM EXCAMPUS.CCS_OPEN_SUB
+				WHERE SCH_YEAR_RCD = #{schYearRcd}
+					AND SMT_RCD = #{smtRcd}
+			) A
+		WHERE A.PROF_NO = #{profNo}
+		ORDER BY A.SB_NM
+	]]>
+	</select>
+
+</mapper>

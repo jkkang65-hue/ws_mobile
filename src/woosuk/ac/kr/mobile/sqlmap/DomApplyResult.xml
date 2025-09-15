@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="DomApplyResult">
+
+	<resultMap id="selectDomApplyResultVO" type="woosuk.ac.kr.mobile.vo.DomApplyResultVO" >
+		<result property="state" 		column="STATE" 	/>
+		<result property="indvdlKndSe" 	column="INDVDL_KND_SE" />
+		<result property="mealCoSe" 	column="MEAL_CO_SE" />
+		<result property="reqstNmprSe1" column="REQST_NMPR_SE1" />
+		<result property="reqstNmprSe2" column="REQST_NMPR_SE2" />
+		<result property="ecnyReqstDe" 	column="ECNY_REQST_DE" />
+		<result property="mngDivNm" 	column="MNG_DIV_NM" />	
+	</resultMap>
+
+	<select id="selectDomApplyResult" parameterType="domApplyResultForm" resultMap="selectDomApplyResultVO">
+		<![CDATA[
+		SELECT CASE WHEN D1.LST_PSEXAM_CD IS NULL THEN '신청 접수중'
+      	 ELSE CASE WHEN  
+         DECODE((
+      		SELECT COUNT(1) AS CNT
+      		FROM EXCAMPUS.TP_BRHS_ORD_INFO
+      		 WHERE 1 = 1
+      		   AND SCH_YEAR_RCD   = D1.SCH_YEAR_RCD
+      		AND SMT_RCD        = D1.SMT_RCD
+      		AND CAMPUS_DIV_RCD = #{strCampusDiv}
+      		AND ODR_SE         = D1.REQST_ODR_SE
+      		AND TO_CHAR(PSEXAM_ST_DE, 'YYYYMMDD') <= TO_CHAR(SYSDATE, 'YYYYMMDD')), 1, 'Y', 'N') = 'Y' THEN EXCAMPUS.F_CMN_CODE_NM(D1.LST_PSEXAM_CD, 'ADR025', '', EXCAMPUS.F_TO_DATE(#{strKeyDate}))  
+      		ELSE '신청 접수중' END END AS STATE	      
+             , D1.SCH_YEAR_RCD 
+             , D1.SMT_RCD 
+             , D1.MNG_NO  
+             , D1.REQST_ODR_SE 
+             , D1.SA_CD  
+             , EXCAMPUS.F_CMN_CODE_NM(D1.INDVDL_KND_SE,'ADR006','','') AS INDVDL_KND_SE
+             , EXCAMPUS.F_CMN_CODE_NM(D1.MEAL_CO_SE, 'ADR008' ,'','') AS MEAL_CO_SE
+             , D1.DETAIL_ITEM_SE
+             , EXCAMPUS.F_CMN_CODE_NM(D1.REQST_NMPR_SE1,'ADR007','','') AS REQST_NMPR_SE1
+             , EXCAMPUS.F_CMN_CODE_NM(D1.REQST_NMPR_SE2,'ADR007','','') AS REQST_NMPR_SE2  
+             , D1.ACNUTNO 
+             , D1.BANK_SE 
+             , D1.DPSTR 
+             , D1.INDVDLINFO_USE_AGRE_AT 
+             , D1.LST_PSEXAM_CD 
+             , D1.EXAM_NO  
+             , D1.SEXDSTN_SE 
+             , TO_CHAR(D1.ECNY_REQST_DE, 'YYYYMMDD') AS ECNY_REQST_DE 
+             , TO_CHAR(D1.USE_BEGIN_DE, 'YYYYMMDD') AS USE_BEGIN_DE  
+             , TO_CHAR(D1.USE_END_DE, 'YYYYMMDD') AS USE_END_DE    
+             , D1.SCLPST_SE 
+             , D1.MNG_DIV_CD 
+             , EXCAMPUS.F_CMN_CODE_NM(D1.MNG_DIV_CD, 'ADR023', '', '') AS MNG_DIV_NM 
+      	  FROM 
+      	  (SELECT * FROM EXCAMPUS.TP_BRHS_REQST_MASTR ORDER BY ECNY_REQST_DE DESC) D1
+      	 WHERE 1 = 1     	   
+      	   AND D1.SCH_YEAR_RCD = #{schYearRcd}
+      	   AND D1.SMT_RCD      = #{smtRcd}
+      	   AND D1.OBJ_NO      =  #{strObjNo}
+      	   AND ROWNUM = 1
+		]]>
+	</select>	
+</mapper>

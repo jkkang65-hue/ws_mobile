@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="MyInfo">
+	<select id="selectMyStudInfoVO" parameterType="myInfoForm" resultType="myInfoVO">
+		<![CDATA[
+		SELECT 
+	        STUD_NO as studNo
+		    ,REP_NM as repNm
+		    ,ADDR.ZIPCODE as zipcode
+		    ,ADDR.ADDR1 as addr1
+		    ,ADDR.ADDR2 as addr2
+		    ,ADDR.CLP_NO as clpNo
+		    ,ADDR.DRT_TEL_NO as drtTelNo
+		    ,ADDR.EMAIL as email
+		FROM excampus.CSR_SHREG SHREG, (SELECT * FROM excampus.CMN_ADDR      
+										 WHERE USE_TAB_NM = 'CSR_SHREG'
+							  			 AND ADDR_PRP_DIV_RCD = 'CB011BASE'      
+							  			 AND BEG_DT <= SYSDATE     
+							  			 AND END_DT >= SYSDATE) ADDR
+		WHERE SHREG.STUD_ID = ADDR.KEY_TAB_NM(+)
+		AND SHREG.STUD_ID	=	#{userId}
+		]]>
+	</select>
+	<select id="selectMyEmpInfoVO" parameterType="myInfoForm" resultType="myInfoVO">
+		<![CDATA[
+		SELECT PRSN.STAFF_NO as studNo
+			,PRSN.REP_NM as repNm
+			,ADDR.ZIPCODE as zipcode
+			,ADDR.ADDR1 as addr1
+		    ,ADDR.ADDR2 as addr2
+			,ADDR.CLP_NO as clpNo
+			,ADDR.DRT_TEL_NO as drtTelNo
+			,ADDR.EMAIL as email
+		FROM EXCAMPUS.APS_PRSN PRSN LEFT JOIN EXCAMPUS.CMN_ADDR ADDR
+			ON PRSN.OBJ_NO = ADDR.KEY_TAB_NM
+				AND ADDR.ADDR_PRP_DIV_RCD = 'CB011BASE'
+				AND ADDR.USE_TAB_NM = 'APS_PRSN'
+				AND ADDR.BEG_DT <= TRUNC(SYSDATE)
+				AND ADDR.END_DT >= TRUNC(SYSDATE)
+		WHERE PRSN.OBJ_NO	=	#{userId}
+		]]>
+	</select>
+</mapper>
